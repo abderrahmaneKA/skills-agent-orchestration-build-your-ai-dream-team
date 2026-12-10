@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Atlas onboarding",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Prototype reviewed yesterday",
+      "priority": "High",
+      "summary": "Streamline the first-week experience with clearer milestones and a guided workspace tour."
+    },
+    {
+      "name": "Northstar analytics",
+      "owner": "Jon Bell",
+      "status": "In progress",
+      "recentActivity": "Data model sync completed Monday",
+      "priority": "Medium",
+      "summary": "Give teams a reliable view of adoption trends and the signals that shape weekly decisions."
+    },
+    {
+      "name": "Horizon mobile",
+      "owner": "Priya Nair",
+      "status": "At risk",
+      "recentActivity": "QA flagged two release blockers",
+      "priority": "Critical",
+      "summary": "Bring the core dashboard to mobile while protecting performance on slower connections."
+    }
+  ]
+}

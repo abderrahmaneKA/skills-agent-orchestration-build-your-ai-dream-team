@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A clear view of project momentum, ownership, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div>
+          <p class="eyebrow">Team workspace</p>
+          <h1>Project Pulse</h1>
+          <p class="intro">A quick read on what is moving, who is leading it, and where attention is needed.</p>
+        </div>
+        <div class="header-mark" aria-hidden="true">PP</div>
+      </header>
+
+      <main>
+        <section class="dashboard-section" aria-labelledby="dashboard-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Current portfolio</p>
+              <h2 id="dashboard-heading">Projects at a glance</h2>
+            </div>
+            <p class="section-note">Live project overview</p>
+          </div>
+          <div id="dashboard-state" class="dashboard-state" role="status" aria-live="polite" aria-atomic="true">
+            Loading project data…
+          </div>
+          <div id="dashboard" class="dashboard" aria-label="Project cards"></div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+        const dashboard = document.querySelector("#dashboard");
+        const state = document.querySelector("#dashboard-state");
+
+        function setState(message, stateType) {
+          state.textContent = message;
+          state.dataset.state = stateType;
+          state.hidden = false;
+        }
+
+        function createLabeledValue(label, value, className) {
+          const item = document.createElement("div");
+          item.className = "project-detail";
+          const labelElement = document.createElement("dt");
+          labelElement.textContent = label;
+          const valueElement = document.createElement("dd");
+          valueElement.textContent = value;
+          if (className) {
+            valueElement.className = className;
+          }
+          item.append(labelElement, valueElement);
+          return item;
+        }
+
+        function createProjectCard(project) {
+          const article = document.createElement("article");
+          article.className = "project-card";
+
+          const cardHeader = document.createElement("div");
+          cardHeader.className = "card-header";
+          const heading = document.createElement("h3");
+          heading.textContent = project.name;
+          const status = document.createElement("span");
+          status.className = "status-badge";
+          status.textContent = `Status: ${project.status}`;
+          cardHeader.append(heading, status);
+
+          const summary = document.createElement("p");
+          summary.className = "project-summary";
+          summary.textContent = project.summary;
+
+          const details = document.createElement("dl");
+          details.className = "project-details";
+          details.append(
+            createLabeledValue("Owner", project.owner),
+            createLabeledValue("Recent activity", project.recentActivity),
+            createLabeledValue("Priority", project.priority, "priority")
+          );
+          article.append(cardHeader, summary, details);
+          return article;
+        }
+
+        function isValidProjectData(data) {
+          return data && typeof data === "object" && !Array.isArray(data) &&
+            Array.isArray(data.projects) &&
+            data.projects.every((project) =>
+              project && typeof project === "object" &&
+              requiredFields.every((field) =>
+                typeof project[field] === "string" && project[field].trim().length > 0
+              )
+            );
+        }
+
+        async function loadProjects() {
+          try {
+            const response = await fetch("project-data.json", { cache: "no-store" });
+            if (!response.ok) {
+              throw new Error(`Request failed with status ${response.status}`);
+            }
+            const data = await response.json();
+            if (!isValidProjectData(data)) {
+              throw new Error("Project data does not match the required format.");
+            }
+
+            dashboard.replaceChildren();
+            if (data.projects.length === 0) {
+              setState("No projects to display yet.", "empty");
+              return;
+            }
+
+            data.projects.forEach((project) => dashboard.appendChild(createProjectCard(project)));
+            state.hidden = true;
+          } catch (error) {
+            dashboard.replaceChildren();
+            setState(`We couldn’t load the project dashboard. ${error.message}`, "error");
+          }
+        }
+
+        loadProjects();
+      })();
+    </script>
+  </body>
+</html>
